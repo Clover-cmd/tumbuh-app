@@ -50,7 +50,7 @@ npm run typecheck  # memeriksa TypeScript
 npm run build      # membuat build produksi di dist/
 npm run preview    # melihat build produksi secara lokal
 npm run android:sync # build web + sinkronkan ke proyek Android Capacitor
-npm run android:apk  # build APK debug (butuh Android SDK + JDK 21)
+npm run android:apk  # build APK debug (butuh Android SDK, Node.js 24, dan JDK 25)
 ```
 
 ## Struktur proyek
