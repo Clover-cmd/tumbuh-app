@@ -1,0 +1,108 @@
+name: Release Android APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version tag (for example v0.1.0)'
+        required: true
+        default: 'v0.1.0'
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: version
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.version }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "apk=tumbuh-${TAG}.apk" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0"
+
+      - name: Test and build web app
+        run: |
+          npm ci
+          npm run test
+          npm run typecheck
+          npm run build
+          npx cap sync android
+
+      - name: Build debug-signed APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Package APK and checksum
+        shell: bash
+        run: |
+          mkdir -p release-assets
+          cp android/app/build/outputs/apk/debug/app-debug.apk "release-assets/${{ steps.version.outputs.apk }}"
+          cd release-assets
+          sha256sum "${{ steps.version.outputs.apk }}" > "${{ steps.version.outputs.apk }}.sha256"
+          ls -lh
+
+      - name: Write release notes
+        shell: bash
+        run: |
+          cat > release-notes.md <<'NOTES'
+          ## Tumbuh ${{ steps.version.outputs.tag }} — Android APK
+
+          Download `tumbuh-${{ steps.version.outputs.tag }}.apk`, lalu install di Android (sideload). Android mungkin meminta izin "Install unknown apps" untuk browser/file manager yang dipakai.
+
+          - Package ID: `io.github.clovercmd.tumbuh`
+          - Versi aplikasi: 0.1.0
+          - Minimum Android: API 26 (Android 8.0)
+          - Data tetap local-first di perangkat; tidak ada akun/backend.
+          - Verifikasi integritas file dengan asset `.sha256` yang menyertai APK ini.
+
+          **Catatan signing:** APK awal ini **debug-signed** untuk sideload/testing, bukan release-signed dan belum siap Play Store. Karena itu, update Android di masa depan mungkin perlu uninstall dulu bila signing key berubah. Versi PWA tetap tersedia di https://clover-cmd.github.io/tumbuh-app/
+          NOTES
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tumbuh-android-${{ steps.version.outputs.tag }}
+          path: release-assets/*
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: Tumbuh ${{ steps.version.outputs.tag }}
+          body_path: release-notes.md
+          files: release-assets/*
+          fail_on_unmatched_files: true

@@ -7,3 +7,8 @@ dist/
 !.env.example
 coverage/
 *.tsbuildinfo
+
+# Android signing secrets — never commit
+*.jks
+*.keystore
+keystore.properties

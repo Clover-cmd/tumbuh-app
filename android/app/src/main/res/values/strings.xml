@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Tumbuh</string>
+    <string name="title_activity_main">Tumbuh</string>
+    <string name="package_name">io.github.clovercmd.tumbuh</string>
+    <string name="custom_url_scheme">io.github.clovercmd.tumbuh</string>
+</resources>

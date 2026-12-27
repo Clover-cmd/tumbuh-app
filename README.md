@@ -6,6 +6,17 @@ Tumbuh adalah aplikasi keuangan open source yang mengubah setiap target tabungan
 
 Aplikasi ini local-first: tidak ada akun, tidak ada backend, dan data keuangan tetap berada di browser pengguna.
 
+## Download Android (APK)
+
+APK Android tersedia di [GitHub Releases](https://github.com/Clover-cmd/tumbuh-app/releases/latest). Unduh file `tumbuh-v0.1.0.apk` dari release **v0.1.0**, buka file tersebut di Android, lalu izinkan **Install unknown apps** untuk browser/file manager bila diminta.
+
+- Package ID: `io.github.clovercmd.tumbuh`
+- Minimum Android: 8.0 (API 26)
+- APK v0.1.0 ini **debug-signed** untuk sideload/testing, bukan release-signed dan belum siap Play Store. Bila signing key berubah pada versi berikutnya, Android mungkin meminta uninstall versi lama sebelum update.
+- File `.sha256` di release yang sama dapat dipakai untuk memverifikasi integritas APK.
+
+Versi web/PWA tetap tersedia di [clover-cmd.github.io/tumbuh-app](https://clover-cmd.github.io/tumbuh-app/) dan dapat dipasang dari Chrome melalui **Install app / Tambahkan ke layar utama**.
+
 ## Fitur
 
 - Taman tabungan dengan tanaman SVG prosedural untuk setiap target
@@ -38,6 +49,8 @@ npm run test       # menjalankan unit test
 npm run typecheck  # memeriksa TypeScript
 npm run build      # membuat build produksi di dist/
 npm run preview    # melihat build produksi secara lokal
+npm run android:sync # build web + sinkronkan ke proyek Android Capacitor
+npm run android:apk  # build APK debug (butuh Android SDK + JDK 21)
 ```
 
 ## Struktur proyek
@@ -66,7 +79,7 @@ Data disimpan di `localStorage` browser pada perangkat pengguna. Tumbuh tidak me
 - [ ] Impor CSV dari bank/e-wallet
 - [ ] Mode gelap
 - [ ] Sinkronisasi opsional terenkripsi
-- [ ] Paket Android melalui Capacitor atau TWA
+- [x] Paket Android melalui Capacitor (APK sideload di GitHub Releases)
 
 ## Kontribusi
 
